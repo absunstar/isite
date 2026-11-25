@@ -282,6 +282,68 @@ function routingSite() {
         assert.equal(fetched.$permissions_info.length, 2);
     });
 
+    await test('password changes authenticate from the database without restarting iSite', async () => {
+        const database = new Map([
+            ['person@example.test', { id: 14, email: 'person@example.test', password: 'Old#12345', roles: [], permissions: [] }],
+        ]);
+        const invalidated = [];
+        let failReads = false;
+        const users = {
+            createIndex(o, p, cb) { (typeof p === 'function' ? p : cb)?.(); },
+            findMany(o, cb) { cb(null, [], 0); },
+            findOne({ where }, cb) {
+                if (failReads) return cb(new Error('Database unavailable'));
+                const found = [...database.values()].find((doc) => Object.entries(where).every(([k, v]) => doc[k] === v));
+                cb(null, found ? { ...found } : null);
+            },
+            update({ where, set }, cb) {
+                const found = [...database.values()].find((doc) => doc.id === where.id);
+                if (!found) return cb(null, { matchedCount: 0 });
+                Object.assign(found, set);
+                cb(null, { doc: { ...set }, matchedCount: 1 });
+            },
+        };
+        const roles = { createIndex: users.createIndex, findMany: users.findMany, deleteDuplicate(o, cb) { cb(null, {}); }, createUnique(o, cb) { cb(null, {}); } };
+        const site = new Proxy({
+            options: { security: { users_collection: 'users', roles_collection: 'roles', db: 'd', keys: ['local-key'], users: [] } },
+            connectCollection({ collection }) { return collection === 'users' ? users : roles; },
+            on() {}, onPOST() {}, post() {}, all() {}, _x0f1xo: (value) => value, x0md50x: (value) => value,
+            sessions: { invalidateUser(id) { invalidated.push(id); } }, call() {},
+            isFileExistsSync: () => false, dir: os.tmpdir(), fromJson: JSON.parse, readFileSync: () => '',
+        }, { get(target, prop) { return prop in target ? target[prop] : function () {}; } });
+        const security = require('../lib/security.js')(site);
+        const dbUser = { ...database.get('person@example.test') };
+        security.cacheUser(dbUser);
+        const getFresh = (query) => new Promise((resolve, reject) =>
+            security.getUserFresh(query, (error, doc) => error ? reject(error) : resolve(doc)));
+        const login = (password) => new Promise((resolve) =>
+            security.login({ email: 'person@example.test', password }, (error, doc) => resolve({ error, doc })));
+
+        // Simulates the same account being edited outside this process.
+        database.get('person@example.test').password = 'New#12345';
+        assert.equal((await login('Old#12345')).doc, undefined, 'cached password must never authenticate');
+        assert.equal((await login('New#12345')).doc?.id, 14, 'new password must authenticate immediately');
+        assert.equal((await getFresh({ id: 14 })).password, 'New#12345');
+        assert.equal((await new Promise((resolve) =>
+            security.getUser({ id: 14 }, (_error, doc) => resolve(doc)))).password, 'New#12345');
+
+        const updated = await new Promise((resolve, reject) => security.updateUser(
+            { id: 14, password: 'Next#12345' }, (error) =>
+                error ? reject(error) : resolve(security.findCachedUser({ id: 14 }).password)));
+        assert.equal(updated, 'Next#12345', 'cache must be updated before the completion callback');
+        assert.deepEqual(invalidated, [14]);
+        assert.equal((await login('New#12345')).doc, undefined);
+        assert.equal((await login('Next#12345')).doc?.id, 14);
+
+        failReads = true;
+        assert.equal((await login('Next#12345')).doc, undefined, 'database errors must fail closed');
+        await assert.rejects(getFresh({ id: 14 }), /Database unavailable/);
+
+        // Explicitly configured local keys retain their legacy in-memory login path.
+        assert.equal((await new Promise((resolve) =>
+            security.login({ key: 'local-key' }, (error, doc) => resolve(doc)))).key, 'local-key');
+    });
+
     await test('authenticated session user cache avoids repeated security database reads within TTL', async () => {
         let reads = 0;
         const session = { user_id: 5, user: { id: 5, email: 'u@e.com' }, $userLoadedAt: Date.now(), $new: false };
