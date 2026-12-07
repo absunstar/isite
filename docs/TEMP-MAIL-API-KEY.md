@@ -1,0 +1,3 @@
+# Optional Temp Mail API credentials
+Set ISITE_EGYTAG_MAIL_API_KEY and/or ISITE_SOCIAL_BROWSER_MAIL_API_KEY in the server environment, or use site.options.mail.egytagApiKey / socialBrowserApiKey. Use separate keys for the respective email services. sendFreeMail(mail, callback) keeps its existing calling convention and response. Keyed requests use HTTPS and reject redirects; an authentication failure is not retried without a key.
+No configuration is required for older installations; unkeyed standalone modules preserve their prior sender routing and unkeyed startup bundles preserve their historical routing until an installation opts into API keys.
