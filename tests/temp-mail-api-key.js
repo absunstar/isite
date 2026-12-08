@@ -34,8 +34,16 @@ async function test(init,legacyBundle=false){
   await send('no-reply@social-browser.com');
   assert.equal(called.options.headers['X-Temp-Mail-API-Key'],'fixture-env');
   delete process.env.ISITE_SOCIAL_BROWSER_MAIL_API_KEY;
+  const client=site.createTempMailClient({server:'egytag'});
+  for(const [call,route] of [[()=>client.generate(),'/generate-new-email'],[()=>client.inbox('box@example.test','owner',100),'/api/temp-mail/inbox'],[()=>client.read('box@example.test','owner','guid'),'/api/temp-mail/message'],[()=>client.delete('box@example.test','owner','guid'),'/api/temp-mail/delete'],[()=>client.send({from:'sender@example.test'}),'/api/emails/add']]){
+    await call();assert.equal(called.url,'https://emails.egytag.com'+route);assert.equal(called.options.headers['X-Temp-Mail-API-Key'],'fixture-egytag');assert.equal(called.options.redirect,'error');
+  }
+  assert.throws(()=>site.createTempMailClient({server:'https://example.invalid'}),/Unknown/);
+  assert.throws(()=>client.inbox('box@example.test',''),/ownerToken/);
   let requests=0;
   site.fetch=async()=>{requests++; return {json:async()=>({done:false,error:'INVALID_INTEGRATION_KEY'})};};
+  await assert.rejects(client.generate(),e=>e.code==='INVALID_INTEGRATION_KEY');
+  assert.equal(requests,1);requests=0;
   const rejected=await send('no-reply@egytag.com');
   assert.equal(rejected.done,false);assert.equal(requests,1);
 }
