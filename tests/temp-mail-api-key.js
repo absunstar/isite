@@ -54,6 +54,11 @@ async function test(init,legacyBundle=false){
   await assert.rejects(send('no-reply@egytag.com'),/Invalid Temp Mail 123/);
   delete site.options.mail.egytagApiKey123;
   site.options.mail.egytagApiKey='fixture-egytag';
+  site.options.mail.socialBrowserApiKey123='12';
+  await send('no-reply@egytag.com');assert.equal(called.options.headers['X-Temp-Mail-API-Key'],'fixture-egytag');
+  await assert.rejects(send('no-reply@social-browser.com'),/Invalid Temp Mail 123/);
+  delete site.options.mail.socialBrowserApiKey123;
+  await site.createTempMailClient({server:'egytag',apiKey123:encoded}).generate();assert.equal(called.options.headers['X-Temp-Mail-API-Key'],fixture);
   let requests=0;
   site.fetch=async()=>{requests++; return {json:async()=>({done:false,error:'INVALID_INTEGRATION_KEY'})};};
   await assert.rejects(client.generate(),e=>e.code==='INVALID_INTEGRATION_KEY');
