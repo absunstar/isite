@@ -3,3 +3,4 @@ test/
 tests/
 benchmarks/
 downloads/
+/lib/temp-mail-keys.local.json

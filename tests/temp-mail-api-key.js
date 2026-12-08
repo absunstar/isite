@@ -8,6 +8,7 @@ for(const key of envs) delete process.env[key];
 async function test(init,legacyBundle=false){
   let called;
   const site={options:{mail:{}},fetch:async(url,options)=>{called={url,options}; return {json:async()=>({done:true})};}};
+  require('../object-options/lib/fn.js')(site);
   init(site);
   const send=from=>new Promise((resolve,reject)=>site.sendFreeMail({from,to:'test@example.invalid',subject:'fixture',message:'fixture'},(err,result)=>err?reject(err):resolve(result)));
   assert.deepEqual(await send('no-reply@egytag.com'),{done:true});
@@ -40,6 +41,19 @@ async function test(init,legacyBundle=false){
   }
   assert.throws(()=>site.createTempMailClient({server:'https://example.invalid'}),/Unknown/);
   assert.throws(()=>client.inbox('box@example.test',''),/ownerToken/);
+  const fixture='tmk_'+'A'.repeat(43);
+  const encoded=site.to123(fixture);
+  assert.notEqual(encoded,fixture);assert.equal(site.from123(encoded),fixture);
+  delete site.options.mail.egytagApiKey;
+  site.options.mail.egytagApiKey123=encoded;
+  await send('no-reply@egytag.com');assert.equal(called.options.headers['X-Temp-Mail-API-Key'],fixture);
+  await site.createTempMailClient({server:'egytag'}).generate();assert.equal(called.options.headers['X-Temp-Mail-API-Key'],fixture);
+  await site.createTempMailClient({server:'social-browser',apiKey123:encoded}).generate();assert.equal(called.options.headers['X-Temp-Mail-API-Key'],fixture);
+  assert.throws(()=>site.createTempMailClient({apiKey123:'12'}),/Invalid Temp Mail 123/);
+  site.options.mail.egytagApiKey123='12';
+  await assert.rejects(send('no-reply@egytag.com'),/Invalid Temp Mail 123/);
+  delete site.options.mail.egytagApiKey123;
+  site.options.mail.egytagApiKey='fixture-egytag';
   let requests=0;
   site.fetch=async()=>{requests++; return {json:async()=>({done:false,error:'INVALID_INTEGRATION_KEY'})};};
   await assert.rejects(client.generate(),e=>e.code==='INVALID_INTEGRATION_KEY');
