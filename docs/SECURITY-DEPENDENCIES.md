@@ -15,3 +15,11 @@ This update pins MongoDB driver 7.10.0 and Nodemailer 10.6.5. The licensing, Eva
 The production lockfile audit decreased from 22 affected packages before the first security update to 16 after this update: 2 critical, 0 high and 14 moderate. The remaining critical findings are in the legacy request/form-data dependency chain. Do not use forced dependency downgrades or replacements without checking callers.
 
 This is a library update only; existing customer deployments have not been changed.
+
+## Legacy Telegram dependency compatibility
+
+The third security batch retains node-telegram-bot-api 0.67.0 and its existing constructor, event and message API. The 2.5.0 release was evaluated but is a redesign, not a drop-in update. It was not merged.
+
+Root npm overrides select form-data 2.5.6 and qs 6.17.1 for the legacy request dependency. The repository audit now reports 15 moderate affected packages, zero critical and zero high. The request package still has a moderate SSRF advisory and remains deprecated. It has not been replaced. The override is honored by npm when iSite is the root project. Applications installing iSite as a dependency must verify their own lockfile and apply equivalent compatible root overrides where necessary; a library package's overrides alone do not propagate to consumers.
+
+An isolated loopback HTTP test passed multipart upload, nested form serialization, Telegram message dispatch and the existing iSite bot-manager callback. No live Telegram credentials or services were used. The 87 core tests and mail and static checks also passed.
