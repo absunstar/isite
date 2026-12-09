@@ -78,7 +78,7 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
-    "archiver": "^5.0.2",
+    "archiver": "7.0.1",
     "cheerio": "^1.1.2",
     "eval": "^0.1.8",
     "formidable": "^2.0.1",
@@ -102,6 +102,9 @@
     "@cypress/request": "4.0.1",
     "request-promise-core": {
       "request": "npm:@cypress/request@4.0.1"
+    },
+    "archiver-utils": {
+      "glob": "14.0.6"
     }
   }
 }

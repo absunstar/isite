@@ -55,3 +55,9 @@ The sixth batch keeps node-telegram-bot-api 0.67.0 while replacing the deprecate
 The production lockfile audit reports six moderate affected packages (archiver, archiver-utils, glob, mv, rimraf, zip-stream), zero critical and zero high. Real loopback HTTP tests passed for both resolved request module names: multipart, nested form serialization, redirects and cookie jars. The existing iSite Telegram bot constructor, message callback, sendMessage and bot-manager caching passed against a local test server. The 87 core tests, email tests, HTTP security test and static checks passed. No live Telegram traffic was sent.
 
 These are root npm overrides, not a guarantee that projects consuming iSite as a dependency inherit the same dependency resolution. Review and update each consuming project's root overrides and lockfile before deploying. The licensing and remote-update modules are unchanged.
+
+## Archive dependency update
+
+The seventh batch pins archiver 7.0.1, retaining the callable CommonJS API and create/registerFormat/isRegisteredFormat methods. Archiver 8 was not adopted because it changes that API. The new archiver resolves archiver-utils 5.0.2 and zip-stream 6.0.1; the root override archiver-utils.glob selects 14.0.6. Real ZIP and TAR creation, glob-based file inclusion, exclusion of unrelated files, and extraction/content checks passed. The existing mv callback and the 87 core tests, mail tests, HTTP security test and static checks passed.
+
+The production lockfile audit now reports three moderate affected packages (mv, rimraf and the nested legacy glob 6.0.4), zero high and zero critical. The remaining chain requires separate compatibility work; do not replace the callback-based rimraf with its newer incompatible interface blindly. The root npm override must also be evaluated in consuming applications. Licensing and remote-update modules are unchanged.
