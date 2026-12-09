@@ -541,9 +541,10 @@ function routingSite() {
         const Module = require('node:module');
         const originalLoad = Module._load;
         let connects = 0;
+        let clientConfig;
         const collections = new Map();
         class FakeMongoClient {
-            constructor(url, config) { this.url = url; this.config = config; }
+            constructor(url, config) { this.url = url; this.config = config; clientConfig = config; }
             async connect() { connects++; await new Promise(r => setTimeout(r, 3)); return this; }
             db(name) { return { name, collection(n) { if (!collections.has(name + ':' + n)) collections.set(name + ':' + n, { name: n }); return collections.get(name + ':' + n); } }; }
             close() {}
@@ -554,13 +555,18 @@ function routingSite() {
         };
         try {
             const site = {
-                options: { mongodb: { enabled: true, url: 'mongodb://fake', db: 'main', collection: 'x', prefix: { db: '', collection: '' }, config: {} } },
+                options: { mongodb: { enabled: true, url: 'mongodb://fake', db: 'main', collection: 'x', prefix: { db: '', collection: '' }, config: { socketTimeoutMS: 15000 } } },
                 databaseList: [], databaseCollectionList: [], log() {}, on() {},
                 removeRefObject: x => x, fn: { isDate: () => false }, getDateTime: x => x,
             };
             const mongo = require('../lib/mongodb.js')(site);
             const dbs = await Promise.all(Array.from({ length: 5 }, () => new Promise((resolve, reject) => mongo.connectDB('main', (e, db) => e ? reject(e) : resolve(db)))));
             assert.equal(connects, 1);
+            assert.equal(Object.hasOwn(clientConfig, 'timeoutMS'), false);
+            assert.equal(clientConfig.serverSelectionTimeoutMS, 10000);
+            assert.equal(clientConfig.waitQueueTimeoutMS, 10000);
+            assert.equal(clientConfig.connectTimeoutMS, 10000);
+            assert.equal(clientConfig.socketTimeoutMS, 15000);
             assert.equal(new Set(dbs).size, 1);
             const cols = await Promise.all(Array.from({ length: 5 }, () => new Promise((resolve, reject) => mongo.connectCollection({ dbName: 'main', collectionName: 'users' }, (e, c) => e ? reject(e) : resolve(c)))));
             assert.equal(new Set(cols).size, 1);
