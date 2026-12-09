@@ -130,5 +130,33 @@ async function testEnvFile(init, useFallback=false){
   await test(require('../lib/email'));
   await test(require('../lib/service-startup-bundle').email,true);
   await test(require('../lib/service-startup-bundle-nomongo').email,true);
+  for (const init of [require('../lib/email'), require('../lib/service-startup-bundle').email, require('../lib/service-startup-bundle-nomongo').email]) {
+    const logs = [], log = console.log;
+    let options, message;
+    const site = {options: {mail: {}}, getDateTime: () => new Date(), nodemailer: {
+      createTransport(o) {
+        options = o;
+        return {sendMail(m, cb) { message = m; cb(null, {response: 'PRIVATE_RESPONSE'}); }};
+      }
+    }};
+    console.log = (...args) => logs.push(args.join(' '));
+    try {
+      init(site);
+      site.sendSmptMail({from:'fixture@example.test',to:'sink@example.test',subject:'fixture',message:'PRIVATE_BODY',password:'PRIVATE_PASSWORD'});
+      assert.equal(options.logger, false);
+      assert.equal(options.debug, false);
+      assert.equal(options.auth.pass, 'PRIVATE_PASSWORD');
+      assert.equal(message.html, 'PRIVATE_BODY');
+      assert(!logs.some(line => line.includes('PRIVATE_')));
+      let called = false;
+      site.sendSmptMail({from:'fixture@example.test',to:'sink@example.test',subject:'fixture',message:'fixture'}, (err, result) => {
+        assert.ifError(err);
+        assert.equal(result.response, 'PRIVATE_RESPONSE');
+        called = true;
+      });
+      assert(called);
+    } finally { console.log = log; }
+  }
+  console.log('SMTP log redaction and legacy callback contract (3 variants): PASS');
   console.log('iSite legacy/keyed email API contracts (module/full/no-Mongo): PASS');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{ if(old===undefined) delete String.prototype.like; else String.prototype.like=old; envs.forEach((k,i)=>saved[i]===undefined?delete process.env[k]:process.env[k]=saved[i]);});
