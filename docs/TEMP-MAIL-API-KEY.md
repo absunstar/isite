@@ -1,5 +1,10 @@
 # Optional Temp Mail API credentials
-Set ISITE_EGYTAG_MAIL_API_KEY and/or ISITE_SOCIAL_BROWSER_MAIL_API_KEY in the server environment, or use site.options.mail.egytagApiKey / socialBrowserApiKey. Use separate keys for the respective email services. sendFreeMail(mail, callback) keeps its existing calling convention and response. Keyed requests use HTTPS and reject redirects; an authentication failure is not retried without a key.
+In the consuming application's working directory, create a private `.env` (copy the included `.env.example`):
+```dotenv
+ISITE_EGYTAG_MAIL_API_KEY=
+ISITE_SOCIAL_BROWSER_MAIL_API_KEY=
+```
+Fill in the value issued by the respective Temp Mail server; for sending, the key must allow `integration.send` and the intended From address. The library reads the file directly; no dotenv setup is required. Explicit site options and existing process environment variables retain precedence over the corresponding file value. Restarting is not necessary for subsequent sendFreeMail calls to pick up file changes; recreate existing createTempMailClient instances after changing credentials. Missing keys preserve legacy compatibility. Do not commit or distribute the filled-in file. Set file permissions to 0600 and exclude it from public web roots. Use separate keys for the respective email services. sendFreeMail(mail, callback) keeps its existing calling convention and response. Keyed requests use HTTPS and reject redirects; an authentication failure is not retried without a key.
 No configuration is required for older installations; unkeyed standalone modules preserve their prior sender routing and unkeyed startup bundles preserve their historical routing until an installation opts into API keys.
 
 ## Full-service client

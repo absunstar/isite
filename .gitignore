@@ -4,3 +4,8 @@ tests/
 benchmarks/
 downloads/
 /lib/temp-mail-keys.local.json
+
+# Application credentials
+.env
+.env.*
+!.env.example
