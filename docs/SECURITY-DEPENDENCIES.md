@@ -29,3 +29,21 @@ An isolated loopback HTTP test passed multipart upload, nested form serializatio
 The fourth security batch pins webp-converter 3.0.1. Its implementation invokes the bundled image tools using execFile with an argument array. The existing cwebp, dwebp, grant_permission and other legacy exported method names remain present. A temporary image conversion and reverse conversion using the bundled Linux binaries succeeded, including paths containing spaces. The 87 core tests, mail and static checks passed in an isolated network namespace. Other platforms and conversion functions were not tested.
 
 Archiver 8.0.0 was evaluated but not adopted: its module exports classes instead of the existing callable CommonJS API and did not reduce the remaining audit count beyond the WebP update. The production lockfile audit now reports 14 moderate affected packages, zero high and zero critical. This is not a claim that the bundled native binaries or all application paths are free of vulnerabilities.
+
+## HTTP private-file and CORS policy
+
+HTTP file responses reject .env, .env.* and temp-mail-keys.local.json paths (including resolved symlinks), while internal filesystem access remains unchanged. Direct requests for these names are rejected before dispatch; ordinary file downloads, render routes and existing HTTP helpers remain available. Applications that manually read a secret and send its contents, or serve files outside iSite (e.g. Nginx), still require separate protection.
+
+By default public cross-origin requests without browser credentials retain wildcard access. Credentialed cross-origin requests require an explicit exact trusted origin:
+
+```js
+cors: {
+  origins: ['https://app.example.com'],
+  public: true,
+  credentials: true
+}
+```
+
+Set public:false for allowlist-only responses, enabled:false to disable framework CORS, or credentials:false to disable cross-origin credentials for trusted origins. Optional methods and headers arrays restrict the preflight policy. Existing cross-origin cookie integrations must configure their trusted origin before adopting this release. Same-origin and server-to-server requests do not depend on CORS. CORS is not authentication or CSRF protection.
+
+The framework no longer reflects arbitrary Origin/Referer values together with credential permission; shared HTTP cache replay skips stored CORS permission headers and merges Vary. Existing routes may explicitly set response headers. The HTTP regression test covers private paths, symlinks, static aliases, download/render/json helpers, public and trusted origins and preflight. Existing HTTP download, Range, ETag, request telemetry, core and generated bundle checks passed in isolated local tests. Customer cross-origin integrations have not yet been tested.

@@ -68,7 +68,8 @@
     "lazy-readpool-v30-test": "node tests/lazy-readpool-v30.js",
     "lazy-security-v31-test": "node tests/lazy-security-v31.js",
     "lazy-numbers-v32-test": "node tests/lazy-numbers-v32.js",
-    "session-user-provider-v36-test": "node tests/session-user-provider-v36.js"
+    "session-user-provider-v36-test": "node tests/session-user-provider-v36.js",
+    "http-security": "node tests/http-private-files-cors.js"
   },
   "author": {
     "name": "Absunstar",
