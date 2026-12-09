@@ -57,7 +57,7 @@ module.exports = function init(options) {
     lazy(['archiver'], () => require('archiver'));
     lazy(['fontkit', 'FONTKIT'], () => require('@pdf-lib/fontkit'));
     lazy(['formidable'], () => require('formidable'));
-    lazy(['mv'], () => require('mv'));
+    lazy(['mv'], () => require('./lib/move.js'));
     lazy(['utf8'], () => require('utf8'));
     lazy(['eval'], () => require('eval'));
     lazy(['proxyAgent'], () => { const mod = require('https-proxy-agent'); return mod.HttpsProxyAgent || mod; });

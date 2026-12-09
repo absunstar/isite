@@ -69,7 +69,8 @@
     "lazy-security-v31-test": "node tests/lazy-security-v31.js",
     "lazy-numbers-v32-test": "node tests/lazy-numbers-v32.js",
     "session-user-provider-v36-test": "node tests/session-user-provider-v36.js",
-    "http-security": "node tests/http-private-files-cors.js"
+    "http-security": "node tests/http-private-files-cors.js",
+    "file-move-test": "node tests/file-move-compat.js"
   },
   "author": {
     "name": "Absunstar",
@@ -84,8 +85,9 @@
     "formidable": "^2.0.1",
     "https-proxy-agent": "^7.0.6",
     "md5": "^2.3.0",
+    "mkdirp": "0.5.6",
     "mongodb": "7.10.0",
-    "mv": "^2.1.1",
+    "ncp": "2.0.0",
     "node-fetch": "^3.3.2",
     "node-telegram-bot-api": "^0.67.0",
     "nodemailer": "10.6.5",
