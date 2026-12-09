@@ -23,3 +23,9 @@ The third security batch retains node-telegram-bot-api 0.67.0 and its existing c
 Root npm overrides select form-data 2.5.6 and qs 6.17.1 for the legacy request dependency. The repository audit now reports 15 moderate affected packages, zero critical and zero high. The request package still has a moderate SSRF advisory and remains deprecated. It has not been replaced. The override is honored by npm when iSite is the root project. Applications installing iSite as a dependency must verify their own lockfile and apply equivalent compatible root overrides where necessary; a library package's overrides alone do not propagate to consumers.
 
 An isolated loopback HTTP test passed multipart upload, nested form serialization, Telegram message dispatch and the existing iSite bot-manager callback. No live Telegram credentials or services were used. The 87 core tests and mail and static checks also passed.
+
+## Image conversion security update
+
+The fourth security batch pins webp-converter 3.0.1. Its implementation invokes the bundled image tools using execFile with an argument array. The existing cwebp, dwebp, grant_permission and other legacy exported method names remain present. A temporary image conversion and reverse conversion using the bundled Linux binaries succeeded, including paths containing spaces. The 87 core tests, mail and static checks passed in an isolated network namespace. Other platforms and conversion functions were not tested.
+
+Archiver 8.0.0 was evaluated but not adopted: its module exports classes instead of the existing callable CommonJS API and did not reduce the remaining audit count beyond the WebP update. The production lockfile audit now reports 14 moderate affected packages, zero high and zero critical. This is not a claim that the bundled native binaries or all application paths are free of vulnerabilities.

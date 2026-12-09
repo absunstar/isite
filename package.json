@@ -91,7 +91,7 @@
     "pdf-lib": "^1.17.1",
     "telegram": "^2.26.22",
     "utf8": "^3.0.0",
-    "webp-converter": "^2.3.3",
+    "webp-converter": "3.0.1",
     "ws": "^8.18.0"
   },
   "optionalDependencies": {
