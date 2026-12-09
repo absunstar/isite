@@ -47,3 +47,11 @@ cors: {
 Set public:false for allowlist-only responses, enabled:false to disable framework CORS, or credentials:false to disable cross-origin credentials for trusted origins. Optional methods and headers arrays restrict the preflight policy. Existing cross-origin cookie integrations must configure their trusted origin before adopting this release. Same-origin and server-to-server requests do not depend on CORS. CORS is not authentication or CSRF protection.
 
 The framework no longer reflects arbitrary Origin/Referer values together with credential permission; shared HTTP cache replay skips stored CORS permission headers and merges Vary. Existing routes may explicitly set response headers. The HTTP regression test covers private paths, symlinks, static aliases, download/render/json helpers, public and trusted origins and preflight. Existing HTTP download, Range, ETag, request telemetry, core and generated bundle checks passed in isolated local tests. Customer cross-origin integrations have not yet been tested.
+
+## Legacy HTTP request dependency consolidation
+
+The sixth batch keeps node-telegram-bot-api 0.67.0 while replacing the deprecated request 2.88.2 peer dependency of request-promise-core with the npm alias @cypress/request 4.0.1 and updating the direct @cypress/request transitive dependency to that same release. The earlier request-only form-data and qs overrides are no longer needed because the new dependency tree removes the deprecated request implementation and its affected legacy dependencies.
+
+The production lockfile audit reports six moderate affected packages (archiver, archiver-utils, glob, mv, rimraf, zip-stream), zero critical and zero high. Real loopback HTTP tests passed for both resolved request module names: multipart, nested form serialization, redirects and cookie jars. The existing iSite Telegram bot constructor, message callback, sendMessage and bot-manager caching passed against a local test server. The 87 core tests, email tests, HTTP security test and static checks passed. No live Telegram traffic was sent.
+
+These are root npm overrides, not a guarantee that projects consuming iSite as a dependency inherit the same dependency resolution. Review and update each consuming project's root overrides and lockfile before deploying. The licensing and remote-update modules are unchanged.
