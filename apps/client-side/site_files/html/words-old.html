@@ -13,7 +13,7 @@
         <i-control ng-model="nameSearch" label="Search Words"></i-control>
       </div>
       <div class="col3">
-        <i-button type="save" ng-click="saveWords()" label="Save All Words"></i-button>
+        <span>Read-only: translation changes require an authorized application endpoint.</span>
       </div>
     </div>
 
@@ -45,17 +45,6 @@
           }).then(function (response) {
             if (response.data.done) {
               $scope.words = response.data.words;
-            }
-          });
-        };
-        $scope.saveWords = function () {
-          $http({
-            method: 'POST',
-            url: '/x-api/words/save',
-            data: $scope.words,
-          }).then(function (response) {
-            if (response.data.done) {
-              console.log(response.data);
             }
           });
         };

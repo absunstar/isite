@@ -1,0 +1,38 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { generateKeyPairSync, sign } = require('node:crypto');
+const { verifyEntitlement } = require('../lib/entitlement');
+const keys = generateKeyPairSync('ed25519');
+const other = generateKeyPairSync('ed25519');
+const now = 1900000000;
+const claims = { application:'demo', entitlementId:'qa-only', expiresAt:now+60, features:['reports','inventory'], installation:'test-install', issuedAt:now-60 };
+const policy = { publicKey:keys.publicKey, application:'demo', installation:'test-install', now };
+const encode = (value, key=keys.privateKey) => { const body=Buffer.from(typeof value==='string'?value:JSON.stringify(value)).toString('base64url'); const input='isite-entitlement-v1.'+body;return input+'.'+sign(null,Buffer.from(input,'ascii'),key).toString('base64url'); };
+const token = encode(claims);
+let count=0;
+function check(name,fn) { fn();count++;console.log('PASS '+name); }
+function reject(name,t=token,p=policy,reason) { check(name,()=>{ const r=verifyEntitlement(t,p);assert.equal(r.ok,false);assert.equal('claims' in r,false);if(reason)assert.equal(r.reason,reason); }); }
+check('valid signed claims',()=>{const r=verifyEntitlement(token,policy);assert.equal(r.ok,true);assert.deepEqual(r.claims,claims);assert.ok(Object.isFrozen(r.claims)&&Object.isFrozen(r.claims.features));});
+check('trusted public PEM',()=>assert.equal(verifyEntitlement(token,{...policy,publicKey:keys.publicKey.export({type:'spki',format:'pem'})}).ok,true));
+reject('wrong public key',token,{...policy,publicKey:other.publicKey},'INVALID_SIGNATURE');
+reject('private key not accepted',token,{...policy,publicKey:keys.privateKey},'INVALID_KEY');
+reject('non-Ed25519 key',token,{...policy,publicKey:generateKeyPairSync('ec',{namedCurve:'prime256v1'}).publicKey},'INVALID_KEY');
+reject('wrong application',token,{...policy,application:'other'},'WRONG_AUDIENCE');
+reject('wrong installation',token,{...policy,installation:'other'},'WRONG_AUDIENCE');
+reject('expiry boundary',token,{...policy,now:claims.expiresAt},'EXPIRED');
+reject('future issue',token,{...policy,now:claims.issuedAt-1},'NOT_YET_VALID');
+reject('invalid clock',token,{...policy,now:NaN},'INVALID_POLICY');
+reject('untrusted payload alteration',token.split('.')[0]+'.'+Buffer.from(JSON.stringify({...claims,features:['admin']})).toString('base64url')+'.'+token.split('.')[2],policy,'INVALID_SIGNATURE');
+reject('signed extra fields',encode({...claims,script:'synthetic'}),policy,'INVALID_CLAIMS');
+reject('duplicate JSON key',encode(JSON.stringify(claims).replace('"application":"demo"','"application":"demo","application":"demo"')),policy,'INVALID_CLAIMS');
+reject('noncanonical order',encode(Object.fromEntries(Object.entries(claims).reverse())),policy,'INVALID_CLAIMS');
+reject('duplicate features',encode({...claims,features:['reports','reports']}),policy,'INVALID_CLAIMS');
+reject('invalid feature name',encode({...claims,features:['*']}),policy,'INVALID_CLAIMS');
+reject('invalid validity interval',encode({...claims,expiresAt:claims.issuedAt}),policy,'INVALID_CLAIMS');
+reject('invalid time type',encode({...claims,issuedAt:String(claims.issuedAt)}),policy,'INVALID_CLAIMS');
+reject('oversized token','x'.repeat(12001),policy,'INVALID_TOKEN');
+reject('wrong format',token.replace('v1','v2'),policy,'INVALID_TOKEN');
+reject('noncanonical base64url',token+'=',policy,'INVALID_TOKEN');
+reject('missing policy',token,{},'INVALID_POLICY');
+check('empty feature list is valid but grants nothing',()=>{const r=verifyEntitlement(encode({...claims,features:[]}),policy);assert.equal(r.ok,true);assert.deepEqual(r.claims.features,[]);});
+console.log(count+' entitlement checks passed');

@@ -1,0 +1,41 @@
+'use strict';
+const assert = require('node:assert/strict');
+const {generateKeyPairSync,createHash,sign}=require('node:crypto');
+const {verifyUpdate}=require('../lib/signed-update');
+const keys=generateKeyPairSync('ed25519'), other=generateKeyPairSync('ed25519');
+const artifact=Buffer.from('synthetic artifact, never executable');
+const now=1900000000;
+const m={application:'demo',artifactSha256:createHash('sha256').update(artifact).digest('hex'),artifactSize:artifact.length,channel:'stable',expiresAt:now+60,issuedAt:now-60,platform:'linux-x64',sequence:42,version:'2026.12.12'};
+const policy={publicKey:keys.publicKey,application:'demo',channel:'stable',platform:'linux-x64',currentSequence:41,maxArtifactBytes:1024,now};
+function encode(data,key=keys.privateKey){const body=Buffer.from(typeof data==='string'?data:JSON.stringify(data)).toString('base64url');const input='isite-update-v1.'+body;return input+'.'+sign(null,Buffer.from(input,'ascii'),key).toString('base64url');}
+const token=encode(m);let count=0;
+function check(name,fn){fn();count++;console.log('PASS '+name);}
+function reject(name,t=token,a=artifact,p=policy,reason){check(name,()=>{const r=verifyUpdate(t,a,p);assert.equal(r.ok,false);assert.equal('manifest' in r,false);if(reason)assert.equal(r.reason,reason);});}
+check('signed artifact accepted',()=>{const r=verifyUpdate(token,artifact,policy);assert.equal(r.ok,true);assert.deepEqual(r.manifest,m);assert.ok(Object.isFrozen(r.manifest));});
+check('public PEM',()=>assert.equal(verifyUpdate(token,artifact,{...policy,publicKey:keys.publicKey.export({type:'spki',format:'pem'})}).ok,true));
+reject('wrong publisher',token,artifact,{...policy,publicKey:other.publicKey},'INVALID_SIGNATURE');
+reject('private key rejected',token,artifact,{...policy,publicKey:keys.privateKey},'INVALID_KEY');
+reject('wrong algorithm',token,artifact,{...policy,publicKey:generateKeyPairSync('ec',{namedCurve:'prime256v1'}).publicKey},'INVALID_KEY');
+for(const field of ['application','channel','platform'])reject('wrong '+field,token,artifact,{...policy,[field]:'other'},'WRONG_AUDIENCE');
+reject('expired',token,artifact,{...policy,now:m.expiresAt},'EXPIRED');
+reject('future issued',token,artifact,{...policy,now:m.issuedAt-1},'NOT_YET_VALID');
+reject('replay',token,artifact,{...policy,currentSequence:42},'ROLLBACK_OR_REPLAY');
+reject('rollback',token,artifact,{...policy,currentSequence:43},'ROLLBACK_OR_REPLAY');
+reject('missing rollback floor',token,artifact,{...policy,currentSequence:undefined},'INVALID_POLICY');
+reject('size ceiling',token,artifact,{...policy,maxArtifactBytes:artifact.length-1},'ARTIFACT_TOO_LARGE');
+const modified=Buffer.from(artifact);modified[0]^=1;
+reject('changed bytes same length',token,modified,policy,'ARTIFACT_DIGEST');
+reject('truncated bytes',token,artifact.subarray(1),policy,'ARTIFACT_SIZE_OR_TYPE');
+reject('non-buffer',token,artifact.toString(),policy,'ARTIFACT_SIZE_OR_TYPE');
+reject('shared buffer',token,Buffer.from(new SharedArrayBuffer(artifact.length)),policy,'ARTIFACT_SIZE_OR_TYPE');
+reject('extra unsigned claims',token.split('.')[0]+'.'+Buffer.from(JSON.stringify({...m,version:'forged'})).toString('base64url')+'.'+token.split('.')[2],artifact,policy,'INVALID_SIGNATURE');
+reject('signed executable field',encode({...m,script:'synthetic'}),artifact,policy,'INVALID_MANIFEST');
+reject('duplicate manifest key',encode(JSON.stringify(m).replace('"application":"demo"','"application":"demo","application":"demo"')),artifact,policy,'INVALID_MANIFEST');
+reject('noncanonical manifest',encode(Object.fromEntries(Object.entries(m).reverse())),artifact,policy,'INVALID_MANIFEST');
+reject('invalid digest',encode({...m,artifactSha256:'x'}),artifact,policy,'INVALID_MANIFEST');
+reject('invalid sequence',encode({...m,sequence:-1}),artifact,policy,'INVALID_MANIFEST');
+reject('invalid interval',encode({...m,expiresAt:m.issuedAt}),artifact,policy,'INVALID_MANIFEST');
+reject('oversized token','x'.repeat(4097),artifact,policy,'INVALID_TOKEN');
+reject('wrong protocol',token.replace('update','entitlement'),artifact,policy,'INVALID_TOKEN');
+reject('noncanonical encoding',token+'=',artifact,policy,'INVALID_TOKEN');
+console.log(count+' signed update checks passed');

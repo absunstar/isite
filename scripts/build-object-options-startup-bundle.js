@@ -12,7 +12,8 @@ function generate() {
     '// Intentionally no top-level strict mode: preserve legacy sloppy-mode semantics.'
   ];
   for (const [key, file] of modules) {
-    const source = fs.readFileSync(path.join(root, 'object-options', 'lib', file), 'utf8');
+    // Keep generated output deterministic across Windows and Linux checkouts.
+    const source = fs.readFileSync(path.join(root, 'object-options', 'lib', file), 'utf8').replace(/\r\n/g, '\n');
     out.push(`const ${key} = (() => { const module = { exports: {} }; let exports = module.exports;\n${source}\nreturn module.exports; })();`);
   }
   out.push('module.exports = { ' + modules.map(x => x[0]).join(', ') + ' };');

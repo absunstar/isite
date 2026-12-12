@@ -9,3 +9,11 @@ downloads/
 .env
 .env.*
 !.env.example
+
+# Application-owned TLS material must not enter source control.
+/ssl/*.pem
+/ssl/*.key
+/ssl/*.crt
+/ssl/*.csr
+/ssl/*.pfx
+/ssl/*.p12
