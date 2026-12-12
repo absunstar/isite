@@ -4,7 +4,7 @@ Thank you for helping maintain iSite, a Node.js web framework with legacy compat
 
 ## Before starting
 
-Read [README.md](README.md) and [SECURITY.md](SECURITY.md). The current source has known unresolved security risks; use an isolated development environment without production credentials and restrict network access. Do not run affected npm distributions.
+Read [README.md](README.md) and [SECURITY.md](SECURITY.md). The current source incorporates documented remediation, but independent security review and migration validation remain pending; use an isolated development environment without production credentials and restrict network access. Do not run affected npm distributions.
 
 For ordinary bugs, use [GitHub issues](https://github.com/absunstar/isite/issues). Include the Node.js version, exact iSite commit, a minimal example and expected versus observed behavior. For vulnerabilities, follow the private reporting instructions in SECURITY.md.
 

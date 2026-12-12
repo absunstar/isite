@@ -109,6 +109,8 @@ Read the [security remediation notes](docs/security-remediation-2026-12-12.md), 
 
 ## Contributing
 
+See the [maintainer workflow](docs/maintainer-workflow.md) for current priorities, review responsibilities and public maintenance evidence.
+
 Contributions, reproducible bug reports, regression tests and documentation improvements are welcome. Preserve supported API contracts, explain intentional security-related behavior changes, and keep generated bundles synchronized. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 For security vulnerabilities, use the private reporting instructions in [SECURITY.md](SECURITY.md), rather than publishing sensitive details in public issues.

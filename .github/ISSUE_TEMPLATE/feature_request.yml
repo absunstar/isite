@@ -1,0 +1,16 @@
+name: Feature request
+description: Propose an improvement to iSite's public framework APIs or developer experience.
+title: '[Feature]: '
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or maintenance need
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change and compatibility considerations
+    validations:
+      required: true

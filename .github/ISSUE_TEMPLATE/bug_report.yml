@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a reproducible framework defect using a reviewed source revision.
+title: '[Bug]: '
+body:
+  - type: markdown
+    attributes:
+      value: 'For suspected vulnerabilities, use the private reporting instructions in SECURITY.md. Do not include credentials, customer data or exploit details.'
+  - type: input
+    id: revision
+    attributes:
+      label: iSite commit or source release
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Node.js version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction with synthetic data
+      description: Use a reviewed checkout and isolated development environment.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
