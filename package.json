@@ -29,7 +29,7 @@
   ],
   "scripts": {
     "check": "node tests/static-check.js",
-    "test": "node tests/run.js && node tests/temp-mail-api-key.js",
+    "test": "node tests/run.js && node tests/temp-mail-api-key.js && node tests/legacy-remote-safety.js",
     "benchmark": "node benchmarks/performance.js",
     "verify": "npm run check && npm test && npm run core-bundle-test && npm run service-bundle-test && npm run service-bundle-nomongo-test && npm run startup-bundle-v28-test && npm run lazy-metadata-v29-test && npm run service-bundle-sloppy-test && npm run object-options-bundle-test && npm run from123-v25-test && npm run lazy-core-v26-test && npm run lazy-core-v3-v27-test && npm run lazy-readpool-v30-test && npm run lazy-security-v31-test && npm run lazy-numbers-v32-test && npm run compat:framework && npm run http-compat && npm run http-v17 && npm run startup-test && npm run startup-v22-test && npm run http-test && npm run smoke && npm run benchmark",
     "smoke": "node tests/smoke-init.js",

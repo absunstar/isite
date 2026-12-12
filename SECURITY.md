@@ -15,3 +15,7 @@ Include the exact commit or package version, affected component, expected and ob
 ## Remediation and support
 
 The GitHub default branch is the current development source; historical npm packages are not automatically updated by GitHub changes. No security support guarantee or fixed response time is currently established. Security fixes should include regression tests, an impact assessment, and a clearly identified release or commit. Advisory status must not be marked resolved until the affected behavior has been verified and the relevant distribution addressed.
+
+## Legacy remote transport retirement
+
+The remediation branch removes the automatic HTTP configuration upload and remote script execution, the built-in privileged WebSocket support route, and the legacy outbound support client. The public method names remain inert (`httpTrustedOnline` and `supportHandle` return false; `wsSupport` resolves to null). Ordinary application WebSocket routes remain available. Legacy licensing/support integrations depending on those transports require migration and separate acceptance testing. This does not resolve historical npm distributions or establish that all other code paths are safe.

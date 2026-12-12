@@ -863,8 +863,8 @@ site.quee('sync event name', { name: 'x2' });</code></pre>
               <code>site.ws.sendToAll(message)</code>
               <code>site.ws.closeAll()</code>
               <code>site.ws.onNewSupportedClient(client)</code>
-              <code>site.ws.wsSupport()</code>
-              <code>site.ws.supportHandle(client, message)</code>
+              <code>site.ws.wsSupport() — retired, resolves to null</code>
+              <code>site.ws.supportHandle(client, message) — retired, returns false</code>
             </div>
           </article>
 
@@ -947,7 +947,7 @@ site.quee('sync event name', { name: 'x2' });</code></pre>
               <code>site.sendTelegramMessage(token, chatID, message)</code>
               <code>site.initFontKit(options, callback)</code>
               <code>site.loadPDF(options, callback)</code>
-              <code>site.httpTrustedOnline()</code>
+              <code>site.httpTrustedOnline() — retired, returns false</code>
               <code>site.startProxy(options)</code>
               <code>site.closeProxy(options)</code>
             </div>
