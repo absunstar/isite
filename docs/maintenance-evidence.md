@@ -55,3 +55,5 @@ In total, 12 modules passed import/collection checks, seven passed application c
 A seven-sample startup benchmark reported a median total-to-ready time of approximately 51.3 ms on the test server, with MongoDB disabled. This is a single-host measurement, not a comparative performance claim or a long-running memory/stability test. Independent security review remains pending.
 
 Additional [isolated load verification](isolated-load-results-2026-12-12.md) passed 6,000 HTTP requests and 720 checked application/collection callback operations on the published source candidate. See the report for latency, heap/RSS measurements and scope limitations.
+
+See also [separate-process stability and accounting validation](isolated-stability-2026-12-12.md): 19,380 successful HTTP requests and a targeted authenticated accounting route test with synthetic application context.
