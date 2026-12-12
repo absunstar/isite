@@ -4,7 +4,7 @@ A Node.js web framework for modular web applications, multilingual interfaces an
 
 [License](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Issues](https://github.com/absunstar/isite/issues)
 
-> **Important security notice:** [MAL-2026-10735](https://osv.dev/vulnerability/MAL-2026-10735) covers historical npm releases. The current GitHub source also contains unresolved legacy remote execution and configuration-transmission risks. Do not install affected releases or deploy the current source to new or untrusted environments until remediation is verified. See [SECURITY.md](SECURITY.md).
+> **Important security notice:** [MAL-2026-10735](https://osv.dev/vulnerability/MAL-2026-10735) covers historical npm releases. The current GitHub source includes the source-level remediation candidate merged in [PR #12](https://github.com/absunstar/isite/pull/12), retiring identified implicit remote execution and configuration-upload paths. Do not install affected npm releases. The candidate still requires independent security review and downstream migration testing before production use. See [SECURITY.md](SECURITY.md).
 
 ## Project and maintenance
 
@@ -13,7 +13,7 @@ iSite combines HTTP routing, modular applications, multilingual HTML rendering, 
 The GitHub default branch is the development source. Historical npm distributions do not necessarily reflect it. See [CONTRIBUTING.md](CONTRIBUTING.md) for the review and test process; the linked evidence distinguishes first-party downstream usage from independent adoption.
 
 
-**Current version:** `2026.08.31-v34`
+**Current GitHub source candidate:** `2026.12.12-rc.1` — [remediation notes and verification scope](docs/security-remediation-2026-12-12.md).
 
 ## Core v30 — startup-safe lazy collection read pools
 
