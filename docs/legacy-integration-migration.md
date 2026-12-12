@@ -43,3 +43,7 @@ Run `node tests/signed-update.js` for synthetic-key, tampering, audience, expiry
 ## HTTPS migration
 
 Set `https.enabled`, `https.key` and `https.cert` using explicit paths to application-owned TLS material outside the source tree. Missing or invalid credentials fail before listening; HTTP-only applications do not need certificate files. Replace any use of historical bundled keys and certificates; deleting them from the current tree does not remove historical copies or revoke certificates.
+
+## External integrations
+
+`site.telegramInit` requires an explicit application-owned token. The legacy Telegram HTTP routes are retired; use the server-side bot helpers behind application-defined authentication and authorization. Browser helpers using those old routes require migration. The legacy `site.AI(text)` helper requires an explicit HTTPS `options.ai.endpoint` from trusted application configuration; it no longer sends prompts to a default service. Review data handling before enabling it.

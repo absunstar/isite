@@ -20,3 +20,7 @@ node tests/signed-update.js
 
 node tests/tls-owned-certificates.js
 node tests/package-contents.js
+node tests/integration-defaults.js
+node tests/example-hello.js
+
+node tests/current-tree-secret-check.js

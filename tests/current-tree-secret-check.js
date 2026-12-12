@@ -1,0 +1,5 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'), findings=[];
+function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,entry.name);if(entry.isDirectory()){if(!['.git','node_modules','.qa-home'].includes(entry.name))walk(f);continue;}if(!entry.isFile())continue;const rel=path.relative(root,f);if(/\.(pem|key|pfx|p12|bak)$/i.test(f)||(/(^|\/)\.env(?:\.|$)/.test(rel)&&rel!=='.env.example'))findings.push(rel+': credential-like file');if(/\.(js|json|html|yml|yaml|md|sh)$/.test(f)&&fs.statSync(f).size<=3000000){const s=fs.readFileSync(f,'utf8');if(/-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/.test(s))findings.push(rel+': private-key marker');if(/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b|\bAKIA[A-Z0-9]{16}\b/.test(s))findings.push(rel+': token-like marker');}}}
+walk(root);if(findings.length){console.error(findings.join('\n'));process.exit(1);}console.log('PASS focused current-tree credential patterns (not a comprehensive secret scan)');

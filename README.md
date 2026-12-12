@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Isolated verification](https://github.com/absunstar/isite/actions/workflows/verify.yml/badge.svg?branch=master)](https://github.com/absunstar/isite/actions/workflows/verify.yml)
 
-[Documentation](docs/index.html) · [API map](docs/api-map.json) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Issues](https://github.com/absunstar/isite/issues)
+[Documentation website](https://absunstar.github.io/isite/) · [API map](docs/api-map.json) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Issues](https://github.com/absunstar/isite/issues)
 
 **Current GitHub source candidate:** `2026.12.12-rc.1` — [release notes and verification scope](docs/security-remediation-2026-12-12.md).
 
@@ -63,6 +63,8 @@ http.createServer(site.routing.handleServer)
 ```
 
 The framework also provides the `site.onGET`, `site.onPOST`, `site.get` and `site.post` route APIs and collection methods such as `site.connectCollection`, `findManyAsync` and `findManyFast`. Applications using databases, sessions, uploads or administrative routes must configure their own authentication, authorization, validation and deployment controls.
+
+A runnable, loopback-only example is available in [examples/](examples/README.md).
 
 ## Testing and compatibility
 

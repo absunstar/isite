@@ -33,3 +33,7 @@ The opt-in signed update verifier validates publisher signature, release audienc
 ## TLS credential retirement and release packaging
 
 The remediation branch removes historical shared TLS private keys and certificates from the current tree. Historical copies remain public and must never be trusted; operators must replace and, where applicable, revoke affected credentials. HTTPS now requires application-owned key and certificate paths and does not mutate the outbound global HTTPS agent. The package allowlist and dry-run checks exclude known credential and build file patterns; this is not a substitute for secret scanning or a clean release checkout. No npm publication is authorized.
+
+## Integration defaults
+
+The library no longer supplies an embedded Telegram bot token, public Telegram connect/disconnect/send routes, or a default external AI endpoint. Applications must provide their own bot token and explicitly configure an HTTPS `options.ai.endpoint` before invoking `site.AI`. Historical credentials must be treated as exposed and rotated if used. Existing browser-side Telegram clients require application-specific authenticated endpoints; the framework does not expose these operations by default.
