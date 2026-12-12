@@ -13,3 +13,5 @@ node tests/css-selector-compat.js
 node tests/legacy-admin-http-safety.js
 
 node tests/entitlement.js
+
+node tests/translation-write-policy.js
