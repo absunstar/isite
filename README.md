@@ -1,5 +1,18 @@
 # iSite
 
+A Node.js web framework for modular web applications, multilingual interfaces and backward-compatible server APIs.
+
+[License](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Issues](https://github.com/absunstar/isite/issues)
+
+> **Important security notice:** [MAL-2026-10735](https://osv.dev/vulnerability/MAL-2026-10735) covers historical npm releases. The current GitHub source also contains unresolved legacy remote execution and configuration-transmission risks. Do not install affected releases or deploy the current source to new or untrusted environments until remediation is verified. See [SECURITY.md](SECURITY.md).
+
+## Project and maintenance
+
+iSite combines HTTP routing, modular applications, multilingual HTML rendering, MongoDB helpers, sessions, caching, WebSockets and reliability utilities. It is used within the Social Browser ecosystem. The repository contains long-standing APIs and compatibility tests; maintaining those contracts while improving security and performance is a central maintenance responsibility.
+
+The GitHub default branch is the development source. Historical npm distributions do not necessarily reflect it. See [CONTRIBUTING.md](CONTRIBUTING.md) for the review and test process; no third-party adoption or test-coverage figures are asserted here.
+
+
 **Current version:** `2026.08.31-v34`
 
 ## Core v30 — startup-safe lazy collection read pools
@@ -106,9 +119,7 @@ See `docs/core-v14.md` for details.
 
 # Installation
 
-```bash
-npm install isite
-```
+Installation guidance is suspended pending security remediation. See [SECURITY.md](SECURITY.md) for details. Historical npm distributions are not a verified safe installation source.
 
 Check the installed version:
 
@@ -244,7 +255,7 @@ const site = require('isite')({
 
     admin: {
       email: 'admin@isite',
-      password: 'P@$$w0rd',
+      password: process.env.ISITE_ADMIN_PASSWORD, // configure a strong secret
     },
 
     users: [],

@@ -1,7 +1,7 @@
 {
   "name": "isite",
   "version": "2026.08.31",
-  "description": "Create High Level Multi-Language Web Site [Fast and Easy] ",
+  "description": "Node.js web framework for modular, multilingual web applications and backward-compatible APIs",
   "main": "index.js",
   "repository": {
     "type": "git",
@@ -76,7 +76,7 @@
     "name": "Absunstar",
     "email": "Absunstar@gmail.com"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
     "archiver": "7.0.1",
