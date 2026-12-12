@@ -34,3 +34,22 @@ The [security policy](../SECURITY.md) remains authoritative. Historical npm rele
 5. Use code-review and security-analysis tools to reduce maintainer workload, prioritizing testable fixes over cosmetic changes.
 
 No npm release or production deployment is implied by this record. See the linked PRs for current review status.
+
+## Clean installation and expanded downstream verification — 2026-12-12
+
+The published [source prerelease](https://github.com/absunstar/isite/releases/tag/v2026.12.12-rc.1) was checked out at `6b9bf17496cd6e5ed0f4ed1c2622b3197c8baefd` into a fresh temporary directory. Node.js 24.19.0 and npm 11.17.0 installed 318 packages with `npm ci --ignore-scripts`, using no production dependency directory. A lockfile-only production dependency audit reported zero known vulnerabilities at the time of the check; npm warned that yaeti 0.0.6, whatwg-encoding 3.1.1 and node-domexception 1.0.0 are deprecated. All 25 selected npm suites and the additional security, TLS, package and example checks passed as an unprivileged user in a loopback-only network namespace.
+
+The original six downstream modules were retested successfully. Six further original modules passed scoped tests on disposable MongoDB with synthetic records, using the same pinned downstream revisions listed above:
+
+| Consumer | Module | Verified scope |
+| --- | --- | --- |
+| SmartCode | appsHmis/patients | Import, collection CRUD, application callbacks, unauthenticated add rejected |
+| SmartCode | appsAccounting/accountsGuide | Import, collection CRUD, application callbacks, unauthenticated add rejected |
+| SmartCode | appsInventories/salesInvoices | Import, collection CRUD, application callbacks, unauthenticated add rejected |
+| Smart-Code | apps_erp/accounting-guide-accounts | Import and collection CRUD |
+| Smart-Code | apps_order/order-invoice | Import and collection CRUD |
+| Smart-Code | apps_medical/doctors | Import and collection CRUD |
+
+In total, 12 modules passed import/collection checks, seven passed application callbacks, four passed HTTP view checks, and five passed unauthenticated add rejection checks. Full authenticated ERP/POS/HMIS workflows, business calculations and production migration are not established by these results. The tests use temporary databases and leave downstream tracked source unchanged. See [consumer-integration.js](../tests/consumer-integration.js).
+
+A seven-sample startup benchmark reported a median total-to-ready time of approximately 51.3 ms on the test server, with MongoDB disabled. This is a single-host measurement, not a comparative performance claim or a long-running memory/stability test. Independent security review remains pending.

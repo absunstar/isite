@@ -80,7 +80,7 @@ The merged remediation candidate passed the [isolated GitHub Actions workflow](h
 | CSS selector compatibility | 10/10 passed |
 | Retired administrative HTTP routes | 18 rejected |
 | HTTPS and package-content regressions | Passed |
-| Selected downstream application modules | 6/6 passed in disposable MongoDB tests |
+| Selected downstream application modules | 12/12 passed scoped tests in disposable MongoDB |
 
 These are results from specific reviewed revisions, not a claim of full test coverage, independent security certification or complete ERP/POS/HMIS acceptance. The CI workflow uses locked dependencies, disables dependency lifecycle scripts, and runs framework tests as an unprivileged user in an isolated network namespace.
 
