@@ -23,11 +23,26 @@ assert.equal(fs.existsSync(path.join(__dirname, '../lib/storage.js.bak')), false
     await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
     const base = 'http://127.0.0.1:' + server.address().port;
     try {
-        for (const [method, route] of [['POST', '/x-api/eval'], ['GET', '/x-api/events_list'], ['GET', '/x-api/quee_list'], ['GET', '/x-api/storage'], ['GET', '/x-api/storage/qa'], ['GET', '/x-api/storage/qa/456'], ['GET', '/x-api/storage-clear'], ['POST', '/x-api/sessions'], ['POST', '/x-api/sessions/save'], ['POST', '/x-api/sessions/delete']]) {
+        for (const [method, route] of [['POST', '/x-api/eval'], ['GET', '/x-api/events_list'], ['GET', '/x-api/quee_list'], ['GET', '/x-api/storage'], ['GET', '/x-api/storage/qa'], ['GET', '/x-api/storage/qa/456'], ['GET', '/x-api/storage-clear'], ['POST', '/x-api/sessions'], ['POST', '/x-api/sessions/save'], ['POST', '/x-api/sessions/delete'], ['POST', '/x-api/session'], ['GET', '/x-api/start-proxy'], ['GET', '/x-api/close-proxy'], ['GET', '/x-api/proxy-list'], ['GET', '/x-api/logs'], ['GET', '/x-api/logs/qa'], ['GET', '/x-api/logs/qa/456'], ['POST', '/api/isite/saved']]) {
             const response = await fetch(base + route, { method, headers: { connection: 'close' } });
             assert.equal(response.status, 404, route);
         }
         assert.equal(site.storage('qa'), 123);
+        site.words.add({ name: 'qa-word', En: 'Original' });
+        const before = site.words.list.length;
+        const existing = await (await fetch(base + '/x-api/words/get/qa-word')).json();
+        assert.equal(existing.word.En, 'Original');
+        const missing = await (await fetch(base + '/x-api/words/get/qa-missing')).json();
+        assert.equal(missing.word.name, 'qa-missing');
+        assert.equal(site.words.list.length, before);
+        const denied = await fetch(base + '/x-api/words/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([{name:'qa-word',En:'Modified'}]) });
+        assert.equal(denied.status, 403);
+        assert.equal((await denied.json()).done, false);
+        assert.equal(site.words.get('qa-word').En, 'Original');
+        assert.equal((await (await fetch(base + '/x-api/words')).json()).done, true);
+        assert.equal(typeof site.startProxy, 'function');
+        assert.equal(typeof site.closeProxy, 'function');
+        assert.equal(typeof site.logs, 'function');
         assert.equal((await (await fetch(base + '/__qa')).json()).ok, true);
         console.log('PASS retired storage/admin HTTP routes absent; server-side APIs and ordinary routing remain');
     } finally {
