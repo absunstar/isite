@@ -10,3 +10,4 @@ done
 
 # Validate selector compatibility after dependency changes.
 node tests/css-selector-compat.js
+node tests/legacy-admin-http-safety.js

@@ -19,3 +19,9 @@ The GitHub default branch is the current development source; historical npm pack
 ## Legacy remote transport retirement
 
 The remediation branch removes the automatic HTTP configuration upload and remote script execution, the built-in privileged WebSocket support route, and the legacy outbound support client. The public method names remain inert (`httpTrustedOnline` and `supportHandle` return false; `wsSupport` resolves to null). Ordinary application WebSocket routes remain available. Legacy licensing/support integrations depending on those transports require migration and separate acceptance testing. This does not resolve historical npm distributions or establish that all other code paths are safe.
+
+## Legacy HTTP administration retirement (remediation branch)
+
+The remediation branch also removes built-in HTTP storage/event/queue inspection, storage mutation/clear, request-supplied script execution and global session enumeration/save/delete routes. Server-side storage and session APIs remain. Applications requiring administrative interfaces must implement explicit authenticated and authorized operations with audit logging; do not restore executable request payloads or expose entire session lists. The current-session endpoint and other legacy log, proxy and translation routes still require separate review. This is a draft remediation, not a released advisory fix.
+
+See [legacy integration migration](docs/legacy-integration-migration.md) for the proposed licensing and update contract.
