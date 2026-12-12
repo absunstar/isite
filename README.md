@@ -8,9 +8,9 @@ A Node.js web framework for modular web applications, multilingual interfaces an
 
 ## Project and maintenance
 
-iSite combines HTTP routing, modular applications, multilingual HTML rendering, MongoDB helpers, sessions, caching, WebSockets and reliability utilities. It is used within the Social Browser ecosystem. The repository contains long-standing APIs and compatibility tests; maintaining those contracts while improving security and performance is a central maintenance responsibility.
+iSite combines HTTP routing, modular applications, multilingual HTML rendering, MongoDB helpers, sessions, caching, WebSockets and reliability utilities. Public downstream projects include [SmartCode](https://github.com/absunstar/smartcode) and [Smart-Code](https://github.com/absunstar/smart-code), in addition to its use within the Social Browser ecosystem. See [maintenance and ecosystem evidence](docs/maintenance-evidence.md) for pinned dependency manifests, tested compatibility scope, outstanding risks and the maintenance roadmap. The repository contains long-standing APIs and compatibility tests; maintaining those contracts while improving security and performance is a central maintenance responsibility.
 
-The GitHub default branch is the development source. Historical npm distributions do not necessarily reflect it. See [CONTRIBUTING.md](CONTRIBUTING.md) for the review and test process; no third-party adoption or test-coverage figures are asserted here.
+The GitHub default branch is the development source. Historical npm distributions do not necessarily reflect it. See [CONTRIBUTING.md](CONTRIBUTING.md) for the review and test process; the linked evidence distinguishes first-party downstream usage from independent adoption.
 
 
 **Current version:** `2026.08.31-v34`

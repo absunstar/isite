@@ -1,0 +1,36 @@
+# Maintenance and ecosystem evidence
+
+Updated 2026-12-12. This record distinguishes public source evidence, verified tests, and planned work. It is not a claim of independent adoption, production certification, or external program endorsement.
+
+## Public downstream projects
+
+iSite is a modular Node.js framework with long-lived consumers maintained in the same ecosystem. Two important public repositories use it:
+
+| Consumer | Manifest at reviewed revision | Examples of application areas |
+| --- | --- | --- |
+| [SmartCode](https://github.com/absunstar/smartcode) | [45b68dd / package.json](https://github.com/absunstar/smartcode/blob/45b68dd86057180cadbbbe5bd41ae731aacc6a10/package.json), iSite ^2023.1.10 | HMIS, accounting, inventory, HR, reporting, restaurant |
+| [Smart-Code](https://github.com/absunstar/smart-code) | [5c14e5f / package.json](https://github.com/absunstar/smart-code/blob/5c14e5f5e9baa5751c398c60940747ae7f5ec238/package.json), iSite ^2022.9.17 | ERP, POS, CMS, commerce, education, medical and pharmacy applications |
+
+A static usage scan at these revisions examined 358 and 1,021 source files respectively, with no reported read errors. These are source-file counts, not user counts, deployed installations, or independent adopters. The consumer manifests and application code are public; the current maintenance effort focuses on preserving their actual API contracts.
+
+## Maintenance evidence
+
+- [PR #11](https://github.com/absunstar/isite/pull/11), merged: license metadata, contribution guidance and security disclosure.
+- [PR #12](https://github.com/absunstar/isite/pull/12), open draft: retirement of unsafe implicit remote execution and configuration upload, with source and generated service-bundle regression tests. Legacy licensing/support migration and broader integration verification remain open.
+- [Consumer integration test](https://github.com/absunstar/isite/blob/bb90ea434b90a8de1513ff6d2e5e68853f31cb72/tests/consumer-integration.js): tested six original consumer application modules against disposable MongoDB with no external network access, under an unprivileged account.
+
+At the tested draft revision, 87 unit tests passed; mail API contracts, both service-bundle synchronization tests, and targeted startup/HTTP checks passed. Seventeen historical API manifests (v14–v32) passed after correcting known missing-dependency observations in the test harness; the final comparison reported no missing APIs, type changes, or broken aliases. The six consumer modules passed collection CRUD; four additionally passed their original callbacks and HTTP view requests, and two passed unauthenticated HTTP write rejection checks. This is targeted coverage, not full ERP/POS/HMIS acceptance.
+
+## Security and dependency status
+
+The [security policy](../SECURITY.md) remains authoritative. Historical npm releases are affected by [MAL-2026-10735](https://osv.dev/vulnerability/MAL-2026-10735); the draft remediation is not a released fix. A lockfile-only npm audit on 2026-12-12 at the draft revision reported four moderate dependency findings in the Cheerio selector dependency chain, no high or critical dependency findings. This is a point-in-time dependency advisory result, not proof that the source or package is safe. The proposed automated downgrade is not adopted without compatibility tests.
+
+## Maintenance roadmap
+
+1. Review and complete the remote-transport remediation, including a safe migration for legacy licensing and support.
+2. Expand reproducible tests for the public downstream projects, including authenticated application workflows and database isolation.
+3. Establish least-privilege continuous verification, lockfile reproducibility, dependency review and a documented release gate.
+4. Improve contributor onboarding, issue triage, API documentation and review of generated bundles.
+5. Use code-review and security-analysis tools to reduce maintainer workload, prioritizing testable fixes over cosmetic changes.
+
+No npm release or production deployment is implied by this record. See the linked PRs for current review status.
