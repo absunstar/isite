@@ -57,3 +57,5 @@ A seven-sample startup benchmark reported a median total-to-ready time of approx
 Additional [isolated load verification](isolated-load-results-2026-12-12.md) passed 6,000 HTTP requests and 720 checked application/collection callback operations on the published source candidate. See the report for latency, heap/RSS measurements and scope limitations.
 
 See also [separate-process stability and accounting validation](isolated-stability-2026-12-12.md): 19,380 successful HTTP requests and a targeted authenticated accounting route test with synthetic application context.
+
+[Scoped invoice calculation and HTTP validation](invoice-validation-2026-12-12.md) passed four calculation fixtures, five rejected HTTP cases and one persisted unapproved cash invoice. Inventory/numbering dependencies were stubbed; approval and ledger posting remain untested.
