@@ -27,8 +27,7 @@ jobs:
           git archive HEAD | tar -x -C "$qa"
           mkdir "$qa/.qa-home"
           sudo chown -R nobody:nogroup "$qa"
-          cd "$qa"
-          sudo runuser -u nobody -- env -i PATH="$PATH" HOME="$qa/.qa-home" npm ci --ignore-scripts --no-audit --no-fund
+          sudo runuser -u nobody -- env -i PATH="$PATH" HOME="$qa/.qa-home" bash -c 'cd "$1" && npm ci --ignore-scripts --no-audit --no-fund' _ "$qa"
       - name: Verify in isolated network without credentials
         shell: bash
         run: |
