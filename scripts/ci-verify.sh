@@ -15,3 +15,5 @@ node tests/legacy-admin-http-safety.js
 node tests/entitlement.js
 
 node tests/translation-write-policy.js
+
+node tests/signed-update.js

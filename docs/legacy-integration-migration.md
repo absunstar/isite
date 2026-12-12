@@ -1,6 +1,6 @@
 # Legacy licensing, support and update migration
 
-Status: offline entitlement verifier implemented in the remediation branch; issuer, rollout, update client and production integration are not implemented or enabled. The retirement of implicit remote execution and privileged legacy HTTP routes is tracked in PR #12. Do not restore those transports as a compatibility option.
+Status: offline entitlement and signed update verifiers implemented in the remediation branch; issuer, rollout, downloader/installer and production integration are not implemented or enabled. The retirement of implicit remote execution and privileged legacy HTTP routes is tracked in PR #12. Do not restore those transports as a compatibility option.
 
 ## Proposed separation
 
@@ -10,7 +10,7 @@ Status: offline entitlement verifier implemented in the remediation branch; issu
 
 ## Compatibility gate
 
-Existing legacy methods remain inert, but this is a deliberate behavioral change, not a replacement licensing implementation. Inventory actual issuer/client contracts, public-key distribution, offline usage and supported application versions before integration. The entitlement verifier has synthetic-key regression coverage; update tampering tests remain pending. Run application acceptance with the maintainers of SmartCode and Smart-Code before enabling the new mechanism. Existing licenses are not assumed migrated. No production credentials or customer data are needed in automated tests.
+Existing legacy methods remain inert, but this is a deliberate behavioral change, not a replacement licensing implementation. Inventory actual issuer/client contracts, public-key distribution, offline usage and supported application versions before integration. Both entitlement and update verifiers have synthetic-key regression coverage. Run application acceptance with the maintainers of SmartCode and Smart-Code before enabling the new mechanism. Existing licenses are not assumed migrated. No production credentials or customer data are needed in automated tests.
 
 ## HTTP administration
 
@@ -29,3 +29,13 @@ The application must supply the trusted key and audience independently of the to
 The legacy `/x-api/words/save` path stays disabled by default. An application may call `site.words.configureTranslationWrites({ authorize, persist })` from trusted server-side code. `authorize(req)` must resolve to exactly true only after authentication, explicit translation-management authorization, tenant scoping and CSRF checks. Never use a constant-true policy or an untrusted request header as proof of identity. `persist(changes)` must durably apply the complete batch within the authorized scope (atomically or with rollback) and resolve to exactly true only on success. It receives immutable patches for existing word names and changed `Ar`/`En` strings only. Client IDs, host lists and other metadata are not copied. Applications must coordinate concurrent internal writes and escape translations for their output context; the plain-text restrictions are not a general-purpose sanitizer. The legacy read-only editor remains read-only; downstream editors using the existing save route require application policy configuration. Configure `null` to deny future writes. An already-authorized in-flight persistence operation is not canceled. No automatic migration or default database writer is supplied.
 
 Run `node tests/translation-write-policy.js` for a loopback HTTP regression using synthetic authorization and persistence callbacks. This does not validate a real application's permission or database policy.
+
+## Signed update verifier
+
+Trusted application code may import `verifyUpdate(token, artifact, policy)` from `lib/signed-update.js`. The verifier accepts an ordinary non-shared Buffer containing the complete candidate artifact. It checks an Ed25519 signature under an application-owned public key, the exact application/channel/platform, validity timestamps, a strictly increasing release sequence, a trusted byte limit, and the exact SHA-256 digest and length. No URL or script is accepted in the manifest. Success returns a frozen manifest; failure returns a reason without claims.
+
+The token format is `isite-update-v1.<payload>.<signature>` with canonical unpadded base64url encoding. Sign the ASCII prefix and payload including the separator. The JSON payload keys must appear in the following order: `application`, `artifactSha256`, `artifactSize`, `channel`, `expiresAt`, `issuedAt`, `platform`, `sequence`, `version`. Timestamps use integer Unix seconds, sequence and artifact size are safe integers, and the digest is lowercase SHA-256 hex. The policy must provide `publicKey`, `application`, `channel`, `platform`, `currentSequence`, `maxArtifactBytes` and optionally a trusted `now`. Version text is descriptive; ordering is determined only by the sequence. The signing key stays with the authorized publisher.
+
+The application must independently pin the trust anchor, maintain a durable rollback-resistant sequence floor per audience and trusted time, enforce a download size limit before allocating the Buffer, and reverify the exact immutable staged bytes immediately before installation. This verifier does not make the input Buffer immutable, persist the sequence, fetch files, protect a compromised local host, unpack archives, install software, or execute code. A separately authorized installer must validate archive paths, apply rollout policy and manage recovery. Key rotation, revocation and release signing procedures remain application responsibilities. Do not use the token as a substitute for permission to install.
+
+Run `node tests/signed-update.js` for synthetic-key, tampering, audience, expiry, sequence and size regression checks. No real releases or production keys are used.
