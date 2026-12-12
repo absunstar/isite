@@ -7,3 +7,6 @@ node tests/legacy-remote-safety.js
 for task in check test core-bundle-test service-bundle-test service-bundle-nomongo-test startup-bundle-v28-test lazy-metadata-v29-test service-bundle-sloppy-test object-options-bundle-test from123-v25-test lazy-core-v26-test lazy-core-v3-v27-test lazy-readpool-v30-test lazy-security-v31-test lazy-numbers-v32-test compat:framework http-compat http-v17 startup-test startup-v22-test http-test smoke http-security session-user-provider-v36-test file-move-test; do
   timeout 120s npm run "$task"
 done
+
+# Validate selector compatibility after dependency changes.
+node tests/css-selector-compat.js
