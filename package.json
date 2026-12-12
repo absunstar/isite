@@ -1,6 +1,6 @@
 {
   "name": "isite",
-  "version": "2026.08.31",
+  "version": "2026.12.12-rc.1",
   "description": "Node.js web framework for modular, multilingual web applications and backward-compatible APIs",
   "main": "index.js",
   "repository": {

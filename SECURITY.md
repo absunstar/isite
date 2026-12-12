@@ -2,9 +2,9 @@
 
 ## Security notice
 
-The public npm advisory [MAL-2026-10735](https://osv.dev/vulnerability/MAL-2026-10735) / [GHSA-hmvc-prpq-wwcr](https://github.com/advisories/GHSA-hmvc-prpq-wwcr) describes serious risks in older iSite distributions. A source review on 2026-12-12 also identified legacy remote execution and configuration-transmission behavior in the current GitHub source. This documentation update does not fix those paths.
+The public npm advisory [MAL-2026-10735](https://osv.dev/vulnerability/MAL-2026-10735) / [GHSA-hmvc-prpq-wwcr](https://github.com/advisories/GHSA-hmvc-prpq-wwcr) describes serious risks in older iSite distributions. A source review on 2026-12-12 identified legacy remote execution and configuration-transmission behavior. The remediation candidate removes the identified automatic remote execution and configuration upload paths and the privileged HTTP/WebSocket administration surfaces described below. This is a source-level remediation, not a determination that the historical advisory is resolved.
 
-Do not install affected npm releases or deploy the current source to new or untrusted environments until the relevant paths have been remediated, independently tested and documented. Existing operators should review network exposure, configuration and credentials, restrict access and outbound connections, and rotate potentially exposed secrets where appropriate. Do not assume that a version absent from an advisory is safe.
+Do not install affected npm releases. Treat the current source as a remediation candidate requiring independent review and application migration testing before production deployment. Existing operators should review network exposure, configuration and credentials, restrict access and outbound connections, and rotate potentially exposed secrets where appropriate. Do not assume that a version absent from an advisory is safe.
 
 ## Reporting a vulnerability
 
