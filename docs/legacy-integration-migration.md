@@ -1,6 +1,6 @@
 # Legacy licensing, support and update migration
 
-Status: proposed contract, not implemented or enabled. The retirement of implicit remote execution and privileged legacy HTTP routes is tracked in PR #12. Do not restore those transports as a compatibility option.
+Status: offline entitlement verifier implemented in the remediation branch; issuer, rollout, update client and production integration are not implemented or enabled. The retirement of implicit remote execution and privileged legacy HTTP routes is tracked in PR #12. Do not restore those transports as a compatibility option.
 
 ## Proposed separation
 
@@ -10,8 +10,16 @@ Status: proposed contract, not implemented or enabled. The retirement of implici
 
 ## Compatibility gate
 
-Existing legacy methods remain inert, but this is a deliberate behavioral change, not a replacement licensing implementation. Inventory actual issuer/client contracts, public-key distribution, offline usage and supported application versions before implementation. Test valid/expired/wrong-audience/invalid-signature entitlements and update tampering with synthetic keys and fixtures. Run application acceptance with the maintainers of SmartCode and Smart-Code before enabling the new mechanism. Existing licenses are not assumed migrated. No production credentials or customer data are needed in automated tests.
+Existing legacy methods remain inert, but this is a deliberate behavioral change, not a replacement licensing implementation. Inventory actual issuer/client contracts, public-key distribution, offline usage and supported application versions before integration. The entitlement verifier has synthetic-key regression coverage; update tampering tests remain pending. Run application acceptance with the maintainers of SmartCode and Smart-Code before enabling the new mechanism. Existing licenses are not assumed migrated. No production credentials or customer data are needed in automated tests.
 
 ## HTTP administration
 
 Use the existing server-side storage and session interfaces from trusted application code. Build explicit authorized endpoints only for required operations; do not recreate global session enumeration, arbitrary storage mutations or execution of request-provided code. A compatibility test must prove that ordinary routing, session management and application workflows remain functional while retired routes cannot be invoked.
+
+## Offline entitlement verifier
+
+Trusted application code can import `verifyEntitlement` from `lib/entitlement.js`. The verifier accepts an Ed25519 public KeyObject or SPKI public PEM, an expected application and installation identifier, and optionally a trusted integer Unix timestamp in seconds (the default is the local clock). It returns `{ ok: true, claims }` only for a valid signature, exact audience and current validity period; otherwise it returns `{ ok: false, reason }` with no claims. Verified claims and feature lists are frozen.
+
+The token consists of `isite-entitlement-v1`, a canonical unpadded base64url JSON payload, and a base64url Ed25519 signature, separated by dots. Sign the ASCII prefix and payload including their separator. The payload must contain exactly these keys in this order: `application`, `entitlementId`, `expiresAt`, `features`, `installation`, `issuedAt`. Time values are integer Unix seconds. Identifiers are bounded ASCII strings; features are explicit unique identifiers, with no wildcard support. No untrusted key, script, URL or extra claim is accepted. Keep the signing key exclusively in the issuer. The verifier does not fetch keys, execute code, install updates, revoke previously issued entitlements, or enforce feature permissions on its own.
+
+The application must supply the trusted key and audience independently of the token and request, check `ok` before using claims, and enforce specific feature identifiers. Key rotation, revocation, clock rollback protection, issuer policy and migration from legacy licenses require separate application-level design. This is not a drop-in production licensing system. Run `node tests/entitlement.js` for synthetic-key regression checks.
