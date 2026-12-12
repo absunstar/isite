@@ -1,0 +1,17 @@
+# Security policy
+
+## Security notice
+
+The public npm advisory [MAL-2026-10735](https://osv.dev/vulnerability/MAL-2026-10735) / [GHSA-hmvc-prpq-wwcr](https://github.com/advisories/GHSA-hmvc-prpq-wwcr) describes serious risks in older iSite distributions. A source review on 2026-12-12 also identified legacy remote execution and configuration-transmission behavior in the current GitHub source. This documentation update does not fix those paths.
+
+Do not install affected npm releases or deploy the current source to new or untrusted environments until the relevant paths have been remediated, independently tested and documented. Existing operators should review network exposure, configuration and credentials, restrict access and outbound connections, and rotate potentially exposed secrets where appropriate. Do not assume that a version absent from an advisory is safe.
+
+## Reporting a vulnerability
+
+Use [GitHub private vulnerability reporting](https://github.com/absunstar/isite/security/advisories/new) if enabled. If it is unavailable, contact the maintainer using the address in package.json and request a private channel before sharing sensitive details.
+
+Include the exact commit or package version, affected component, expected and observed behavior, and a minimal reproduction using synthetic data. Do not post secrets, production logs, or working exploits publicly. Do not test on systems without authorization.
+
+## Remediation and support
+
+The GitHub default branch is the current development source; historical npm packages are not automatically updated by GitHub changes. No security support guarantee or fixed response time is currently established. Security fixes should include regression tests, an impact assessment, and a clearly identified release or commit. Advisory status must not be marked resolved until the affected behavior has been verified and the relevant distribution addressed.
