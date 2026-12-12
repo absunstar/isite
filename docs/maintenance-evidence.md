@@ -53,3 +53,5 @@ The original six downstream modules were retested successfully. Six further orig
 In total, 12 modules passed import/collection checks, seven passed application callbacks, four passed HTTP view checks, and five passed unauthenticated add rejection checks. Full authenticated ERP/POS/HMIS workflows, business calculations and production migration are not established by these results. The tests use temporary databases and leave downstream tracked source unchanged. See [consumer-integration.js](../tests/consumer-integration.js).
 
 A seven-sample startup benchmark reported a median total-to-ready time of approximately 51.3 ms on the test server, with MongoDB disabled. This is a single-host measurement, not a comparative performance claim or a long-running memory/stability test. Independent security review remains pending.
+
+Additional [isolated load verification](isolated-load-results-2026-12-12.md) passed 6,000 HTTP requests and 720 checked application/collection callback operations on the published source candidate. See the report for latency, heap/RSS measurements and scope limitations.
