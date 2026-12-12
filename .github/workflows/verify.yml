@@ -1,0 +1,46 @@
+name: Isolated verification
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master, fix/retire-unsafe-remote-execution]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Prepare disposable checkout and install locked dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          qa=$(mktemp -d /tmp/isite-ci.XXXXXX)
+          echo "QA_DIR=$qa" >> "$GITHUB_ENV"
+          git archive HEAD | tar -x -C "$qa"
+          mkdir "$qa/.qa-home"
+          sudo chown -R nobody:nogroup "$qa"
+          cd "$qa"
+          sudo runuser -u nobody -- env -i PATH="$PATH" HOME="$qa/.qa-home" npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify in isolated network without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo unshare --net bash -c '
+            set -euo pipefail
+            ip link set lo up
+            cd "$1"
+            runuser -u nobody -- env -i PATH="$2" HOME="$1/.qa-home" TMPDIR="$1/.qa-home" bash scripts/ci-verify.sh
+          ' _ "$QA_DIR" "$PATH"
+      - name: Remove disposable checkout
+        if: always()
+        shell: bash
+        run: |
+          if [[ "${QA_DIR:-}" == /tmp/isite-ci.* ]]; then sudo rm -rf -- "$QA_DIR"; fi
