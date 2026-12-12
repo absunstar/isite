@@ -39,3 +39,7 @@ The token format is `isite-update-v1.<payload>.<signature>` with canonical unpad
 The application must independently pin the trust anchor, maintain a durable rollback-resistant sequence floor per audience and trusted time, enforce a download size limit before allocating the Buffer, and reverify the exact immutable staged bytes immediately before installation. This verifier does not make the input Buffer immutable, persist the sequence, fetch files, protect a compromised local host, unpack archives, install software, or execute code. A separately authorized installer must validate archive paths, apply rollout policy and manage recovery. Key rotation, revocation and release signing procedures remain application responsibilities. Do not use the token as a substitute for permission to install.
 
 Run `node tests/signed-update.js` for synthetic-key, tampering, audience, expiry, sequence and size regression checks. No real releases or production keys are used.
+
+## HTTPS migration
+
+Set `https.enabled`, `https.key` and `https.cert` using explicit paths to application-owned TLS material outside the source tree. Missing or invalid credentials fail before listening; HTTP-only applications do not need certificate files. Replace any use of historical bundled keys and certificates; deleting them from the current tree does not remove historical copies or revoke certificates.

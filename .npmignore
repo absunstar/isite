@@ -1,0 +1,18 @@
+# Defense in depth for directories included by package.json.
+**/.env
+**/.env.*
+!.env.example
+**/temp-mail-keys.local.json
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/*.crt
+**/*.csr
+**/*.bak
+**/*.log
+**/*.db
+**/*.bat
+**/*.part
+**/node_modules/
+**/downloads/

@@ -17,3 +17,6 @@ node tests/entitlement.js
 node tests/translation-write-policy.js
 
 node tests/signed-update.js
+
+node tests/tls-owned-certificates.js
+node tests/package-contents.js

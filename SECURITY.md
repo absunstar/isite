@@ -29,3 +29,7 @@ See [legacy integration migration](docs/legacy-integration-migration.md) for the
 Translation writes can be enabled explicitly by trusted application code via `words.configureTranslationWrites` with authorization and persistence callbacks. The application must enforce authentication, administrator permission, tenant scope and CSRF protection. The framework accepts bounded updates to existing Ar/En fields only, does not trust client metadata, and waits for successful persistence before updating the in-memory index. See the migration guide.
 
 The opt-in signed update verifier validates publisher signature, release audience, time window, monotonic release sequence, artifact size and digest. It does not download, install or execute updates, and is not integrated into existing production update mechanisms. Durable rollback protection and immutable artifact staging are required in the consuming application.
+
+## TLS credential retirement and release packaging
+
+The remediation branch removes historical shared TLS private keys and certificates from the current tree. Historical copies remain public and must never be trusted; operators must replace and, where applicable, revoke affected credentials. HTTPS now requires application-owned key and certificate paths and does not mutate the outbound global HTTPS agent. The package allowlist and dry-run checks exclude known credential and build file patterns; this is not a substitute for secret scanning or a clean release checkout. No npm publication is authorized.

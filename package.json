@@ -77,6 +77,28 @@
     "email": "Absunstar@gmail.com"
   },
   "license": "MIT",
+  "files": [
+    "index.js",
+    "proxy.js",
+    "lib/**/*.js",
+    "lib/README.md",
+    "object-options/index.js",
+    "object-options/package.json",
+    "object-options/lib/**/*.js",
+    "object-options/plugins/",
+    "apps/",
+    "isite_files/",
+    "docs/",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "features.md",
+    "server.md",
+    "!.env*",
+    "!**/.env*",
+    "!**/temp-mail-keys.local.json",
+    "!**/*.{pem,key,pfx,p12,crt,csr,bak,log,db,bat,part}",
+    ".env.example"
+  ],
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
     "archiver": "7.0.1",
