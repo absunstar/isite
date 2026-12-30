@@ -4,6 +4,7 @@ const http = require('node:http');
 (async () => {
     const site = require('../index')({name:'translation-qa',apps:false,stdin:false,help:false,log:false,mongodb:{enabled:false},security:{enabled:false},session:{enabled:false,save:false,storage:'file',timeout:1,memoryTimeout:1},port:0});
     site.words.add({name:'qa',En:'Original',Ar:'أصلي',id:7,hostList:['trusted']});
+    for (const length of [307,1024,1025]) site.words.add({name:'x'.repeat(length),En:'Before',Ar:'قبل'});
     site.call(site.strings[9]);
     const server=http.createServer(site.routing.handleServer);
     await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
@@ -32,6 +33,13 @@ const http = require('node:http');
         assert.deepEqual(persisted,[{name:'qa',Ar:'محدث',En:'Updated'}]);assert.ok(Object.isFrozen(persisted)&&Object.isFrozen(persisted[0]));
         assert.equal(site.words.get('qa').En,'Updated');assert.equal(site.words.get('qa').id,7);assert.deepEqual(site.words.get('qa').hostList,['trusted']);
         assert.equal((await post(row())).body.count,0);assert.equal(calls,1);
+        for (const length of [307,1024]) {
+            const name='x'.repeat(length);
+            const saved=await post([...row(),{name,En:'After'}]);
+            assert.equal(saved.body.count,1);
+            assert.equal(site.words.get(name).En,'After');
+        }
+        assert.equal((await post([{name:'x'.repeat(1025),En:'After'}])).status,400);
         site.words.configureTranslationWrites({...policy,authorize:async()=>{throw Error('synthetic');}});
         assert.equal((await post(row())).status,503);
         site.words.configureTranslationWrites(null);
